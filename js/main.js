@@ -176,8 +176,9 @@
       var status = form.querySelector(".form__status");
       var fields = {};
       form.querySelectorAll("input[name], textarea[name]").forEach(function (f) { fields[f.name] = f.value; });
-      var subject = form.getAttribute("data-form") === "baby"
-        ? "Baby prints enquiry from the website"
+      var kind = form.getAttribute("data-form");
+      var subject = kind === "baby" ? "Baby prints enquiry from the website"
+        : kind === "newsletter" ? "Newsletter sign-up: please add me to the mailing list"
         : "Message from the Jo's Kiln website";
 
       if (C.formEndpoint) {
@@ -197,7 +198,9 @@
         }).finally(function () { if (btn) btn.disabled = false; });
       } else {
         /* no endpoint yet: open the visitor's email app pre-filled */
-        var body = Object.keys(fields).map(function (k) { return k + ": " + fields[k]; }).join("\n");
+        var body = kind === "newsletter"
+          ? "Hi Jo,\n\nPlease add me to your mailing list so I hear about new classes, events and workshops.\n\nMy email: " + (fields.email || "")
+          : Object.keys(fields).map(function (k) { return k + ": " + fields[k]; }).join("\n");
         window.location.href = "mailto:" + (C.email || "") +
           "?subject=" + encodeURIComponent(subject) +
           "&body=" + encodeURIComponent(body);
